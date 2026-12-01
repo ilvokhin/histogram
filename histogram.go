@@ -2,12 +2,14 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"cmp"
 	"fmt"
 	"io"
 	"log"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -146,17 +148,17 @@ func (h *Histogram) intervalEnd(pos int) (float64, string) {
 
 func main() {
 	h := Histogram{}
-	stdin := bufio.NewReader(os.Stdin)
-	for {
-		var val float64
-		_, err := fmt.Fscan(stdin, &val)
-		if err == io.EOF {
-			break
+	scanner := bufio.NewScanner(os.Stdin)
+	for scanner.Scan() {
+		for f := range bytes.FieldsSeq(scanner.Bytes()) {
+			var val float64
+			val, err := strconv.ParseFloat(string(f), 64)
+			if err != nil {
+				log.Fatal(err)
+			}
+			h.Update(val)
 		}
-		if err != nil {
-			log.Fatal(err)
-		}
-		h.Update(val)
+
 	}
 	stdout := bufio.NewWriter(os.Stdout)
 	defer stdout.Flush()
