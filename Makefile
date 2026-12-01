@@ -1,14 +1,22 @@
-BIN=bin
+BIN = bin
 
-.PHONY: all clean test
-
+.PHONY: all
 all: $(BIN)/histogram
 
-$(BIN)/histogram:
+$(BIN)/histogram: histogram.go | $(BIN)
 	go build -o $(BIN)/histogram
 
-test:
+.PHONY: test
+test: $(wildcard *.go)
 	go test
 
+.PHONY: format
+format: $(wildcard *.go)
+	go fmt
+
+$(BIN):
+	mkdir -p $(BIN)
+
+.PHONY: clean
 clean:
 	rm -rf $(BIN)
